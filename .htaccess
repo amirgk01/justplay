@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteBase /justplay/
+
+# Route /api/* requests to api.php (pass path via PATH_INFO)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/(.*)$ api.php/$1 [QSA,L]

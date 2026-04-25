@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JustPlay - Create Match</title>
+  <link rel="icon" href="data:,">
+  <script>
+    if (navigator.onLine) {
+      var l1 = document.createElement('link'); l1.rel='preconnect'; l1.href='https://fonts.googleapis.com'; document.head.appendChild(l1);
+      var l2 = document.createElement('link'); l2.rel='preconnect'; l2.href='https://fonts.gstatic.com'; l2.crossOrigin=''; document.head.appendChild(l2);
+      var l3 = document.createElement('link'); l3.rel='stylesheet'; l3.href='https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Teko:wght@300;400;500;600;700&display=swap'; document.head.appendChild(l3);
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.15), transparent 40%),
+                  radial-gradient(circle at 80% 10%, rgba(59, 130, 246, 0.12), transparent 35%),
+                  var(--darker-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .create-match-card {
+      width: 100%;
+      max-width: 760px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .create-match-header {
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .create-match-title {
+      font-family: 'Teko', sans-serif;
+      font-size: 2rem;
+      color: var(--text-light);
+      line-height: 1;
+    }
+
+    .create-match-subtitle {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .create-match-body {
+      padding: 24px 28px 30px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 8px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-light);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.92rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .form-input::placeholder { color: rgba(148,163,184,0.4); }
+
+    .form-input:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.08);
+    }
+
+    .status-box {
+      margin-top: 16px;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status-box.error {
+      display: block;
+      background: rgba(255, 82, 82, 0.12);
+      border: 1px solid rgba(255, 82, 82, 0.2);
+      color: #fecaca;
+    }
+
+    .status-box.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #bbf7d0;
+    }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 760px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .create-match-header,
+      .create-match-body {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="create-match-card">
+    <header class="create-match-header">
+      <div>
+        <h1 class="create-match-title">Create Match</h1>
+        <p class="create-match-subtitle">Set up a new game and publish it to the community.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="app.html#matches">Back to Matches</a>
+    </header>
+
+    <section class="create-match-body">
+      <form id="create-match-form" novalidate>
+
+        <!-- MATCH TYPE SELECTOR -->
+        <div style="padding: 0 0 16px;">
+          <label class="form-label">MATCH TYPE *</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;">
+            <!-- PUBLIC OPTION -->
+            <div id="type-public" onclick="selectMatchType('public')" style="border-radius: 14px; border: 2px solid #2dd4bf; background: #e6faf8; padding: 16px 14px; cursor: pointer; text-align: center; transition: all 0.2s;">
+              <div style="font-size:28px; margin-bottom:8px;">🌍</div>
+              <div style="font-size:15px; font-weight:800; color:#0f2420; margin-bottom:4px;">Public</div>
+              <div style="font-size:11px; color:#5a8a87; line-height:1.4;">Anyone can see and join your match</div>
+            </div>
+            <!-- PRIVATE OPTION -->
+            <div id="type-private" onclick="selectMatchType('private')" style="border-radius: 14px; border: 0.5px solid #e8f5e9; background: #fff; padding: 16px 14px; cursor: pointer; text-align: center; transition: all 0.2s;">
+              <div style="font-size:28px; margin-bottom:8px;">🔒</div>
+              <div style="font-size:15px; font-weight:800; color:#0f2420; margin-bottom:4px;">Private</div>
+              <div style="font-size:11px; color:#5a8a87; line-height:1.4;">Only invited players can join</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRIVATE CODE SECTION -->
+        <div id="private-code-section" style="display: none; background: #fff8e6; border: 0.5px solid #f0c060; border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;">
+          <div style="font-size:12px; color:#7a5a00; font-weight:600; letter-spacing:0.05em; margin-bottom:10px;">🔑 MATCH CODE</div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div id="match-code-display" style="flex: 1; background: #fff; border: 0.5px solid #f0c060; border-radius: 10px; padding: 12px 16px; font-size: 22px; font-weight: 900; color: #0f2420; letter-spacing: 0.2em; text-align: center;">------</div>
+            <button type="button" onclick="copyMatchCode()" style="background: #f0c060; color: #0f2420; border: none; border-radius: 10px; padding: 12px 14px; font-size: 13px; font-weight: 700; cursor: pointer;">📋 Copy</button>
+            <button type="button" onclick="generateCode()" style="background: #fff; color: #7a5a00; border: 0.5px solid #f0c060; border-radius: 10px; padding: 12px 14px; font-size: 13px; font-weight: 700; cursor: pointer;">🔄</button>
+          </div>
+          <div style="font-size:11px; color:#7a5a00; margin-top:8px;">Share this code with players you want to invite</div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label" for="title">Match Title</label>
+            <input class="form-input" id="title" name="title" type="text" placeholder="e.g. Friday Night Football" required>
+          </div>
+
+
+          <div class="form-group">
+            <label class="form-label" for="date">Date</label>
+            <input class="form-input" id="date" name="date" type="date" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="time">Time</label>
+            <input class="form-input" id="time" name="time" type="time" required>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label" for="stadiumId">Location / Stadium</label>
+            <select class="form-select" id="stadiumId" name="stadiumId" required>
+              <option value="">Loading stadiums...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="maxPlayers">Number of Players Needed</label>
+            <input class="form-input" id="maxPlayers" name="maxPlayers" type="number" min="2" max="30" value="10" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="skillLevel">Skill Level</label>
+            <select class="form-select" id="skillLevel" name="skillLevel" required>
+              <option value="">Select level</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="pro">Pro</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-input" id="description" name="description" placeholder="Write a short description or special rules here" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div id="form-status" class="status-box" role="alert" aria-live="assertive"></div>
+
+        <div class="actions">
+          <a class="btn btn-secondary" href="app.html#matches">Cancel</a>
+          <button class="btn btn-primary" id="submit-btn" type="submit">Create Match</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    var selectedMatchType = 'public';
+    var currentMatchCode = '';
+
+    function selectMatchType(type) {
+      selectedMatchType = type;
+      var pub = document.getElementById('type-public');
+      var priv = document.getElementById('type-private');
+      var codeSection = document.getElementById('private-code-section');
+
+      if (type === 'public') {
+        pub.style.border = '2px solid #2dd4bf';
+        pub.style.background = '#e6faf8';
+        priv.style.border = '0.5px solid #e8f5e9';
+        priv.style.background = '#fff';
+        codeSection.style.display = 'none';
+      } else {
+        priv.style.border = '2px solid #e67e22';
+        priv.style.background = '#fff8e6';
+        pub.style.border = '0.5px solid #e8f5e9';
+        pub.style.background = '#fff';
+        codeSection.style.display = 'block';
+        if (!currentMatchCode) generateCode();
+      }
+    }
+
+    function generateCode() {
+      var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      var code = '';
+      for (var i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      currentMatchCode = code;
+      var display = document.getElementById('match-code-display');
+      if (display) display.textContent = code;
+    }
+
+    function copyMatchCode() {
+      if (!currentMatchCode) return;
+      navigator.clipboard.writeText(currentMatchCode).then(function() {
+        alert('Code copied: ' + currentMatchCode);
+      }).catch(function() {
+        alert('Code: ' + currentMatchCode);
+      });
+    }
+
+    const LOCAL_MATCHES_KEY = 'justplay_local_matches';
+    const FALLBACK_STADIUMS = [
+      { _id: 'dz-20-aout', name: 'Stade 20 Août 1955', city: 'Bordj Bou Arreridj', capacity: 20000 },
+      { _id: 'dz-el-mokrani', name: 'Complexe Sportif El Mokrani', city: 'Bordj Bou Arreridj', capacity: 15000 },
+      { _id: 'dz-bouzidi', name: 'Stade Bouzidi (Stade Bouzidi Messaoud)', city: 'Bordj Bou Arreridj', capacity: 8000 },
+      { _id: 'dz-arena-5-juillet', name: 'Arena 5 Juillet (Sports Hall 5 Juillet)', city: 'Bordj Bou Arreridj', capacity: 3000 },
+      { _id: 'dz-salle-omnisports', name: 'Salle Omnisports BBA (Multi-purpose Sports Hall)', city: 'Bordj Bou Arreridj', capacity: 2000 },
+      { _id: 'dz-terrain-el-anasser', name: 'Terrain El Anasser (El Anasser Ground)', city: 'Bordj Bou Arreridj', capacity: 1000 }
+    ];
+
+    const form = document.getElementById('create-match-form');
+    const stadiumSelect = document.getElementById('stadiumId');
+    const statusBox = document.getElementById('form-status');
+    const submitBtn = document.getElementById('submit-btn');
+
+    function renderStadiumOptions(stadiums) {
+      stadiumSelect.innerHTML = '<option value="">Select a stadium</option>' +
+        stadiums.map(s => `<option value="${s._id}">${s.name} - ${s.city || s.address || 'Unknown city'} (${(s.capacity || 0).toLocaleString()})</option>`).join('');
+      stadiumSelect.disabled = false;
+    }
+
+    function saveMatchLocally(payload) {
+      const raw = localStorage.getItem(LOCAL_MATCHES_KEY);
+      const existing = raw ? JSON.parse(raw) : [];
+      const localMatches = Array.isArray(existing) ? existing : [];
+      const localMatch = {
+        ...payload,
+        _id: `local_${Date.now()}`,
+        id: `local_${Date.now()}`,
+        players: payload.players || [],
+        rules: payload.rules || [],
+        status: 'open'
+      };
+      localMatches.push(localMatch);
+      localStorage.setItem(LOCAL_MATCHES_KEY, JSON.stringify(localMatches));
+    }
+
+    function setStatus(type, message) {
+      statusBox.className = `status-box ${type}`;
+      statusBox.textContent = message;
+    }
+
+    function clearStatus() {
+      statusBox.className = 'status-box';
+      statusBox.textContent = '';
+    }
+
+    const _basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+    const API_BASE = window.location.origin + _basePath + '/api.php';
+    const _backendAvailable = !['5500','5501','5502'].includes(window.location.port);
+
+    async function loadStadiums() {
+      if (!_backendAvailable) {
+        renderStadiumOptions(FALLBACK_STADIUMS);
+        return;
+      }
+      try {
+        const res = await fetch(API_BASE + '/stadiums');
+        if (!res.ok) throw new Error('Failed to load stadiums.');
+        const stadiums = await res.json();
+
+        if (!Array.isArray(stadiums) || stadiums.length === 0) {
+          renderStadiumOptions(FALLBACK_STADIUMS);
+          setStatus('error', 'Server has no stadiums yet. Showing built-in stadium list.');
+          return;
+        }
+
+        renderStadiumOptions(stadiums);
+      } catch (err) {
+        renderStadiumOptions(FALLBACK_STADIUMS);
+        setStatus('error', 'API unavailable. Using offline stadium list.');
+      }
+    }
+
+    function validatePayload(payload) {
+      if (!payload.title || !payload.date || !payload.time || !payload.stadiumId || !payload.skillLevel) {
+        return 'Please fill in all required fields.';
+      }
+
+      if (!Number.isInteger(payload.maxPlayers) || payload.maxPlayers < 2) {
+        return 'Number of players must be at least 2.';
+      }
+
+      return null;
+    }
+
+    async function submitCreateMatch(event) {
+      event.preventDefault();
+      clearStatus();
+
+      const payload = {
+        title: document.getElementById('title').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        date: document.getElementById('date').value,
+        time: document.getElementById('time').value,
+        stadiumId: document.getElementById('stadiumId').value,
+        maxPlayers: Number.parseInt(document.getElementById('maxPlayers').value, 10),
+        skillLevel: document.getElementById('skillLevel').value,
+        players: [],
+        status: 'open',
+        rules: ['Fair play rules apply'],
+        type: selectedMatchType,
+        code: selectedMatchType === 'private' ? currentMatchCode : null
+      };
+
+      const validationError = validatePayload(payload);
+      if (validationError) {
+        setStatus('error', validationError);
+        return;
+      }
+
+      // If backend not available, save locally immediately
+      if (!_backendAvailable) {
+        saveMatchLocally(payload);
+        setStatus('success', 'Offline mode: match saved locally. Redirecting...');
+        setTimeout(() => { window.location.href = 'app.html#matches'; }, 700);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating...';
+
+      try {
+        const token = localStorage.getItem('justplay_token') || localStorage.getItem('token');
+        const res = await fetch(API_BASE + '/matches', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 401) {
+            throw new Error('Login required. Please log in to create matches.');
+          }
+          throw new Error(data.error || 'Unable to create match.');
+        }
+
+        setStatus('success', 'Match created successfully! Redirecting...');
+        setTimeout(() => {
+          window.location.href = 'app.html#matches';
+        }, 700);
+      } catch (err) {
+        setStatus('error', 'Error: ' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Match';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      const tomorrow = new Date(now);
+      tomorrow.setDate(now.getDate() + 1);
+      document.getElementById('date').value = tomorrow.toISOString().split('T')[0];
+      document.getElementById('time').value = '18:00';
+
+      loadStadiums();
+      form.addEventListener('submit', submitCreateMatch);
+    });
+  </script>
+</body>
+</html>

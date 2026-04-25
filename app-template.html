@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JustPlay – Dashboard</title>
+  <meta name="description" content="Connect with local football stadiums and players. Find available fields, join matches, and organize your next game with JustPlay.">
+  <meta name="theme-color" content="#f0fafa">
+  <link rel="icon" href="data:,">
+  <script>
+    if (navigator.onLine) {
+      var fl = document.createElement('link');
+      fl.rel = 'stylesheet';
+      fl.href = 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Teko:wght@300;400;500;600;700&display=swap';
+      document.head.appendChild(fl);
+    }
+  </script>
+  <script>
+    if (navigator.onLine) {
+      ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+       'https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css'
+      ].forEach(function(url) {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = url;
+        document.head.appendChild(l);
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ═══ COLOR VARIABLES ═══ */
+    :root {
+      --bg: #f0fafa;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --border: #e8f5e9;
+      --text: #0f2420;
+      --text-muted: #5a8a87;
+      --accent: #2dd4bf;
+      --nav-bg: rgba(240,250,250,0.92);
+      --shadow: rgba(45,212,191,0.08);
+    }
+
+    body.dark-mode {
+      --bg: #0a1f1c;
+      --surface: #0f2420;
+      --card: #132e2a;
+      --border: rgba(45,212,191,0.15);
+      --text: #ffffff;
+      --text-muted: #7ecfca;
+      --accent: #2dd4bf;
+      --nav-bg: rgba(10,31,28,0.95);
+      --shadow: rgba(45,212,191,0.12);
+    }
+
+    *, *::before, *::after {
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease !important;
+    }
+
+    body {
+      background: var(--bg) !important;
+      color: var(--text) !important;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* ═══ LOADING SCREEN ═══ */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(180deg, rgba(240,250,250,0.95), rgba(255,255,255,0.95));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    #loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .loading-ball {
+      font-size: 3rem;
+      animation: ballSpin 1s linear infinite;
+    }
+
+    @keyframes ballSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ═══ HEADER ═══ */
+    .app-header-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      height: 68px;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    }
+
+    body.dark-mode .app-header-bar {
+      background: rgba(15,36,32,0.95);
+      border-bottom-color: rgba(45,212,191,0.15);
+    }
+
+    #theme-toggle-app {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      font-size: 18px;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ═══ CONTENT AREA ═══ */
+    #content {
+      position: fixed;
+      top: 68px;
+      left: 0;
+      right: 0;
+      bottom: 80px;
+      background: var(--bg);
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    /* ═══ MODALS ═══ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.12);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 28px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-family: 'Teko', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 20px 0;
+    }
+
+    /* ═══ TOAST ═══ */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0a1f1c;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 9999;
+      display: none;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      border-left: 3px solid #2dd4bf;
+    }
+
+    /* ═══ BOTTOM NAVIGATION ═══ */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 800;
+      height: 80px;
+      background: var(--surface);
+      border-top: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 16px;
+      color: var(--text-muted);
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      background: none;
+      transition: color 0.3s;
+    }
+
+    .nav-tab.active {
+      color: #2dd4bf;
+    }
+
+    /* ═══ BOOKING CONFIRMATION ═══ */
+    #booking-confirm-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(15,23,42,0.12);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 20px;
+    }
+
+    #booking-confirm-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .booking-confirm-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(243,246,251,0.9));
+      border: 1px solid rgba(15,23,42,0.08);
+      border-radius: 24px;
+      padding: 36px 28px;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(15,23,42,0.08);
+    }
+
+    body.dark-mode .booking-confirm-card {
+      background: var(--surface);
+    }
+
+    .confirm-icon-ring {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(46,204,113,0.12);
+      border: 2px solid rgba(46,204,113,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      margin: 0 auto 20px;
+    }
+
+    .confirm-title {
+      font-family: 'Teko', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #2dd4bf;
+      margin: 0 0 8px 0;
+    }
+
+    .confirm-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .confirm-details {
+      background: rgba(46,204,113,0.06);
+      border: 1px solid rgba(46,204,113,0.15);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 24px;
+      text-align: right;
+    }
+
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 0.85rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .confirm-row:last-child { border-bottom: none; }
+    .confirm-row-label { color: var(--text-muted); font-weight: 500; }
+    .confirm-row-value { color: var(--text); font-weight: 700; }
+
+    .confirm-code {
+      font-family: monospace;
+      background: rgba(46,204,113,0.1);
+      border: 1.5px dashed rgba(46,204,113,0.3);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #2dd4bf;
+      letter-spacing: 0.2em;
+      margin-bottom: 24px;
+    }
+
+    .confirm-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 2;
+      padding: 12px;
+      background: linear-gradient(135deg, #2dd4bf, #25b8a4);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* ═══ FORM ELEMENTS ═══ */
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      box-sizing: border-box;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: #2dd4bf;
+      box-shadow: 0 0 0 3px rgba(45,212,191,0.1);
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #2dd4bf;
+      color: #0a1f1c;
+    }
+
+    .btn-primary:hover {
+      background: #1a9e8f;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #2dd4bf;
+      border: 1px solid #2dd4bf;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(45,212,191,0.1);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loading-ball">⚽</div>
+    <div style="text-align:center;">
+      <div style="font-size:14px; font-weight:600; color:#888; letter-spacing:0.15em;">JUST<span style="color:#2dd4bf;">PLAY</span></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="app-header-bar">
+    <button onclick="window.location.href='index.html'" style="position:fixed; top:14px; left:16px; background:var(--surface); border:1.5px solid var(--border); border-radius:50%; width:36px; height:36px; cursor:pointer; font-size:18px; color:#2dd4bf; z-index:999;">←</button>
+    <div style="margin-left:60px;">
+      <div style="font-size:10px; font-weight:500; color:#888; letter-spacing:0.15em;">JUST</div>
+      <div style="font-size:24px; font-weight:900; color:#1a1a1a; letter-spacing:-1px;">PL<span style="color:#2dd4bf;">AY</span></div>
+    </div>
+    <button id="theme-toggle-app" onclick="toggleDarkMode()" title="Toggle dark mode">🌙</button>
+  </div>
+
+  <!-- Main Content -->
+  <div id="content"></div>
+
+  <!-- Booking Confirmation Modal -->
+  <div id="booking-confirm-modal">
+    <div class="booking-confirm-card">
+      <div class="confirm-icon-ring">✅</div>
+      <div class="confirm-title">Booking Confirmed!</div>
+      <div class="confirm-subtitle">Your slot has been reserved successfully. See you on the pitch!</div>
+      <div class="confirm-details">
+        <div class="confirm-row"><span class="confirm-row-label">🏟️ Stadium</span><span class="confirm-row-value" id="confirm-stadium-name">—</span></div>
+        <div class="confirm-row"><span class="confirm-row-label">⏰ Time Slot</span><span class="confirm-row-value" id="confirm-slot">—</span></div>
+        <div class="confirm-row"><span class="confirm-row-label">💰 Price</span><span class="confirm-row-value" id="confirm-price">—</span></div>
+        <div class="confirm-row"><span class="confirm-row-label">📅 Date</span><span class="confirm-row-value" id="confirm-date">—</span></div>
+      </div>
+      <div class="confirm-code" id="confirm-code">JP-000000</div>
+      <div class="confirm-btns">
+        <button class="btn-secondary" onclick="closeBookingConfirm()">Close</button>
+        <button class="btn-primary" onclick="closeBookingConfirm(); navigateTo('home')">🏠 Go Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Match Modal -->
+  <div class="modal-overlay" id="create-match-modal">
+    <div class="modal-content">
+      <h2 class="modal-title">⚽ Create a Match</h2>
+      <div style="margin-bottom:20px;">
+        <label class="form-label">Match Title</label>
+        <input type="text" class="form-input" id="new-match-title" placeholder="e.g. Sunday Showdown">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label class="form-label">Stadium</label>
+        <select class="form-select" id="new-match-stadium"><option value="">Select a stadium...</option></select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:20px;">
+        <div><label class="form-label">Date</label><input type="date" class="form-input" id="new-match-date"></div>
+        <div><label class="form-label">Time</label><input type="time" class="form-input" id="new-match-time"></div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeCreateMatchModal()">Cancel</button>
+        <button class="btn btn-primary" style="flex:2;" onclick="createMatch()">🎯 Create Match</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Stadium Modal -->
+  <div class="modal-overlay" id="add-stadium-modal">
+    <div class="modal-content">
+      <h2 class="modal-title">🏟️ Add Stadium</h2>
+      <div style="margin-bottom:20px;">
+        <label class="form-label">Stadium Name</label>
+        <input type="text" class="form-input" id="new-stadium-name" placeholder="e.g. Royal Arena">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label class="form-label">Address</label>
+        <input type="text" class="form-input" id="new-stadium-address" placeholder="Full address">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label class="form-label">Price per Hour ($)</label>
+        <input type="number" class="form-input" id="new-stadium-price" placeholder="30">
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeAddStadiumModal()">Cancel</button>
+        <button class="btn btn-primary" style="flex:2;" onclick="addStadium()">🏟️ Add Stadium</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"><span id="toast-icon">✅</span><span id="toast-message">Success!</span></div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button class="nav-tab active" data-page="home" onclick="loadPage('home')">🏠 Home</button>
+    <button class="nav-tab" data-page="matches" onclick="loadPage('matches')">⚽ Matches</button>
+    <button class="nav-tab" data-page="stadiums" onclick="loadPage('stadiums')">🏟️ Stadiums</button>
+    <button class="nav-tab" data-page="tourneys" onclick="loadPage('tourneys')">🏆 Tournaments</button>
+    <button class="nav-tab" data-page="profile" onclick="loadPage('profile')">👤 Profile</button>
+    <button class="nav-tab" data-page="teams" onclick="loadPage('teams')">🛡️ Teams</button>
+  </div>
+
+  <!-- External Libraries -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+  <script src="leaderboard-system.js"></script>
+  <script src="rating-system.js"></script>
+  <script src="stats-system.js"></script>
+  <script src="app-new.js"></script>
+
+</body>
+</html>

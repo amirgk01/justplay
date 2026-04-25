@@ -1,0 +1,49 @@
+<div class="app-content" style="
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  padding-top: 68px;
+  background: var(--bg, #F5F7FA);
+  overflow-y: auto;
+  z-index: 100;
+  box-sizing: border-box;
+">
+
+  <!-- HERO BANNER -->
+  <div class="tourney-hero-banner">
+    <div class="tourney-hero-content">
+      <div class="tourney-hero-icon">🏆</div>
+      <div>
+        <h2 class="tourney-hero-title">Tournaments</h2>
+        <p class="tourney-hero-sub">Compete, win prizes, and climb the leaderboard</p>
+      </div>
+    </div>
+    <button onclick="navigateTo('create-tournament')" class="tourney-create-btn" id="btn-create-tourn">
+      + Create Tournament
+    </button>
+  </div>
+
+  <!-- ROLE BANNER -->
+  <div style="padding: 0 16px;">
+    <div id="tourneys-role-banner" class="tourney-role-banner">
+      ⚽ <strong id="tourneys-role-text">Player</strong> 
+      — Browse and join tournaments below
+    </div>
+  </div>
+
+  <!-- FILTER TABS -->
+  <div class="tourney-filter-bar">
+    <button onclick="filterTourneys('all', this)" class="tourney-pill active">All</button>
+    <button onclick="filterTourneys('open', this)" class="tourney-pill">Open</button>
+    <button onclick="filterTourneys('joined', this)" class="tourney-pill">My Entries</button>
+  </div>
+
+  <!-- TOURNAMENTS LIST -->
+  <div id="tourneys-list" class="tourney-list-container">
+    <div class="tourney-loading">Loading tournaments...</div>
+  </div>
+
+  <!-- FLOATING CREATE TOURNAMENT BUTTON -->
+  <button onclick="navigateTo('create-tournament')" class="tourney-fab">+</button>
+
+</div>

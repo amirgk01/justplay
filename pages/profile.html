@@ -1,0 +1,72 @@
+<div class="app-content">
+  <div class="page-heading">
+    <h1>👤 My Profile</h1>
+  </div>
+  <div class="profile-layout">
+    <div class="profile-card">
+      <div class="profile-avatar" id="profile-avatar">?</div>
+      <h2 class="profile-name" id="profile-name">Guest</h2>
+      <div class="profile-role" id="profile-role">⚽ Player</div>
+      <div class="profile-role" id="profile-job" style="display:none; color: var(--primary-bright); font-weight: 600; font-size: .82rem;"></div>
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="profile-stat-value" id="profile-matches-played">0</div>
+          <div class="profile-stat-label">Matches</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-value" id="profile-wins">0</div>
+          <div class="profile-stat-label">Wins</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-value" id="profile-goals">0</div>
+          <div class="profile-stat-label">Goals</div>
+        </div>
+      </div>
+    </div>
+    <div class="profile-menu">
+      <div class="profile-menu-item" onclick="showSection('edit-profile')">
+        <div class="profile-menu-icon">✏️</div>
+        <div class="profile-menu-text">
+          <div class="profile-menu-title">Edit Profile</div>
+          <div class="profile-menu-desc">Update your info & photo</div>
+        </div><span class="profile-menu-arrow">›</span>
+      </div>
+      <div class="profile-menu-item" onclick="navigateTo('matches'); setMatchTab('my');">
+        <div class="profile-menu-icon">📅</div>
+        <div class="profile-menu-text">
+          <div class="profile-menu-title">Upcoming Matches</div>
+          <div class="profile-menu-desc">View your schedule</div>
+        </div><span class="profile-menu-arrow"></span>
+      </div>
+      <div class="profile-menu-item" id="owner-dashboard-menu-item" onclick="navigateTo('owner-dashboard')"
+        style="display:none;">
+        <div class="profile-menu-icon">🏟️</div>
+        <div class="profile-menu-text">
+          <div class="profile-menu-title">Owner Dashboard</div>
+          <div class="profile-menu-desc">Create tournaments</div>
+        </div><span class="profile-menu-arrow"></span>
+      </div>
+      <div class="profile-menu-item" onclick="navigateTo('notifications')">
+        <div class="profile-menu-icon">🔔</div>
+        <div class="profile-menu-text">
+          <div class="profile-menu-title">Notifications</div>
+          <div class="profile-menu-desc">Match updates & reminders</div>
+        </div><span class="profile-menu-arrow"></span>
+      </div>
+      <div class="profile-menu-item" onclick="navigateTo('settings')">
+        <div class="profile-menu-icon">⚙️</div>
+        <div class="profile-menu-text">
+          <div class="profile-menu-title">Settings</div>
+          <div class="profile-menu-desc">Preferences & account</div>
+        </div><span class="profile-menu-arrow"></span>
+      </div>
+      <a href="index.html" class="profile-menu-item">
+        <div class="profile-menu-icon">🌐</div>
+        <div class="profile-menu-text">
+          <div class="profile-menu-title">Back to Website</div>
+          <div class="profile-menu-desc">Return to landing page</div>
+        </div><span class="profile-menu-arrow"></span>
+      </a>
+    </div>
+  </div>
+</div>

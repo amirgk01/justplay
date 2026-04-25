@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Just Play | The Ultimate Football Match Organizer</title>
+    <link rel="icon" href="data:,">
+    <script>
+      // Load Google Fonts only when online — avoids ERR_INTERNET_DISCONNECTED
+      if (navigator.onLine) {
+        var fl = document.createElement('link');
+        fl.rel = 'stylesheet';
+        fl.href = 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Teko:wght@400;500;600;700&display=swap';
+        document.head.appendChild(fl);
+      }
+    </script>
+    <style>
+        :root {
+          --bg:           #f0fafa;
+          --surface:      #ffffff;
+          --card:         #ffffff;
+          --border:       #e8f5e9;
+          --text:         #0f2420;
+          --text-muted:   #5a8a87;
+          --accent:       #2dd4bf;
+          --nav-bg:       rgba(240,250,250,0.92);
+          --shadow:       rgba(45,212,191,0.08);
+          /* legacy aliases */
+          --primary: #2dd4bf;
+          --bg-main: #f0fafa;
+          --surface-3: #e6faf8;
+          --text-main: #0f2420;
+          --card-bg: #ffffff;
+        }
+
+        body.dark-mode {
+          --bg:           #0a1f1c;
+          --surface:      #0f2420;
+          --card:         #132e2a;
+          --border:       rgba(45,212,191,0.15);
+          --text:         #ffffff;
+          --text-muted:   #7ecfca;
+          --accent:       #2dd4bf;
+          --nav-bg:       rgba(10,31,28,0.95);
+          --shadow:       rgba(45,212,191,0.12);
+          /* legacy aliases for dark */
+          --bg-main: #0a1f1c;
+          --surface-3: #132e2a;
+          --text-main: #ffffff;
+          --card-bg: #132e2a;
+        }
+
+        *, *::before, *::after {
+          transition:
+            background-color 0.3s ease,
+            border-color 0.3s ease,
+            color 0.3s ease !important;
+        }
+
+        body {
+          background: var(--bg) !important;
+          color: var(--text) !important;
+          transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        nav, #navbar, .navbar, header {
+          background: var(--nav-bg) !important;
+          border-bottom: 0.5px solid var(--border) !important;
+          transition: background 0.3s ease;
+        }
+
+        nav a, .navbar a, .nav-links a {
+          color: var(--text-muted) !important;
+        }
+
+        nav a:hover, .nav-links a:hover {
+          color: var(--accent) !important;
+        }
+
+        .card, .feature-card, .stat-card,
+        .action-card, .team-card, .act-item,
+        .quick-btn, .next-match,
+        [style*="background:#fff"],
+        [style*="background: #fff"],
+        [style*="background:#ffffff"],
+        [style*="background: #ffffff"] {
+          background: var(--card) !important;
+          border-color: var(--border) !important;
+          color: var(--text) !important;
+        }
+
+        .stats-bar {
+          background: var(--surface) !important;
+          border-color: var(--border) !important;
+        }
+
+        h1, h2, h3, h4, h5, h6,
+        .stat-number, .section-header h2,
+        .welcome {
+          color: var(--text) !important;
+        }
+
+        p, span, label, .stat-label,
+        .section-header p, .subtitle,
+        .welcome-sub, .nav-label,
+        .action-sub, .quick-sub {
+          color: var(--text-muted) !important;
+        }
+
+        input, textarea, select {
+          background: var(--surface) !important;
+          border-color: var(--border) !important;
+          color: var(--text) !important;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+          color: var(--text-muted) !important;
+        }
+
+        .features, #features,
+        .about, #about,
+        .contact, #contact,
+        section {
+          background: var(--bg) !important;
+        }
+
+        footer {
+          background: var(--surface) !important;
+          color: var(--text-muted) !important;
+          border-top: 0.5px solid var(--border) !important;
+        }
+
+        .bottom-nav, #bottom-nav {
+          background: var(--surface) !important;
+          border-top: 0.5px solid var(--border) !important;
+        }
+
+        .page {
+          background: var(--bg) !important;
+        }
+
+        body.dark-mode .hero {
+          background: var(--bg) !important;
+        }
+
+        body.dark-mode .hero h1 {
+          color: var(--text) !important;
+        }
+
+        body.dark-mode .subtitle,
+        body.dark-mode .tagline {
+          color: var(--text-muted) !important;
+        }
+
+        body.dark-mode .btn-secondary {
+          color: var(--text) !important;
+          border-color: var(--border) !important;
+        }
+
+        body.dark-mode .feature-card {
+          background: var(--card) !important;
+          border-color: var(--border) !important;
+        }
+
+        body.dark-mode .feature-card h3 {
+          color: var(--text) !important;
+        }
+
+        body.dark-mode .feature-card p {
+          color: var(--text-muted) !important;
+        }
+
+        body.dark-mode .section-label {
+          background: rgba(45,212,191,0.12) !important;
+          color: var(--accent) !important;
+        }
+
+        body.dark-mode #auth-modal > div {
+          background: var(--card) !important;
+        }
+
+        body.dark-mode input,
+        body.dark-mode textarea,
+        body.dark-mode select {
+          background: var(--surface) !important;
+          border-color: var(--border) !important;
+          color: var(--text) !important;
+        }
+
+        body.dark-mode .nav-item {
+          color: var(--text-muted) !important;
+        }
+
+        body.dark-mode .nav-item.active {
+          background: rgba(45,212,191,0.1) !important;
+        }
+
+        body.dark-mode .team-card-item,
+        body.dark-mode .player-card,
+        body.dark-mode .next-match {
+          background: var(--card) !important;
+          border-color: var(--border) !important;
+        }
+
+        body.dark-mode
+          [style*="background:#f0fafa"],
+        body.dark-mode
+          [style*="background: #f0fafa"],
+        body.dark-mode
+          [style*="background:#f4faf4"],
+        body.dark-mode
+          [style*="background: #f4faf4"] {
+          background: var(--bg) !important;
+        }
+
+        /* logo readability in dark mode */
+        body.dark-mode .justplay-logo span:first-child {
+          color: #555 !important;
+        }
+        body.dark-mode .justplay-logo span:last-child {
+          color: #ffffff !important;
+        }
+        body.dark-mode .justplay-logo span span {
+          color: #2dd4bf !important;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg-main);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            color: var(--text-main);
+        }
+
+        h1, h2, h3 { font-family: 'Teko', sans-serif; }
+
+        /* Navbar */
+        #navbar {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 40px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 0.5px solid rgba(45,212,191,0.2);
+            box-sizing: border-box;
+            transition: box-shadow 0.3s;
+        }
+        #navbar.scrolled {
+            box-shadow: 0 2px 20px rgba(45,212,191,0.12);
+        }
+        .logo {
+            font-size: 22px;
+            letter-spacing: -0.5px;
+        }
+        .justplay-logo {
+            cursor: pointer;
+            transition: opacity 0.2s;
+            text-decoration: none;
+        }
+        .justplay-logo:hover {
+            opacity: 0.85;
+        }
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+        }
+        .nav-links a {
+            color: #5a8a87;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-btn {
+            background: var(--primary);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 9px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 4px 16px rgba(45,212,191,0.3);
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+            background: var(--bg-main);
+            padding-top: 70px;
+        }
+        #particles-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+        }
+        .floating-ball {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(45,212,191,0.07);
+            border: 1px solid rgba(45,212,191,0.15);
+            animation: floatBall linear infinite;
+            z-index: 0;
+        }
+        @keyframes floatBall {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 20px;
+        }
+        .hero-eyebrow {
+            display: inline-block;
+            background: rgba(45,212,191,0.12);
+            border: 1px solid rgba(45,212,191,0.3);
+            color: #0f8a7e;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            letter-spacing: 0.05em;
+        }
+        .hero h1 {
+            font-family: 'Teko', sans-serif;
+            font-size: clamp(70px, 13vw, 140px);
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 0.9;
+            letter-spacing: -1px;
+            margin: 0 0 12px;
+        }
+        .title-highlight {
+            color: var(--primary);
+            display: block;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #5a8a87;
+            letter-spacing: 0.25em;
+            margin-bottom: 36px;
+            font-weight: 600;
+        }
+        .cta-group {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 13px 30px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.25s;
+            cursor: pointer;
+            border: none;
+            font-family: 'Outfit', sans-serif;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: var(--text-main);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(45,212,191,0.35);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-main);
+            border: 1.5px solid rgba(15,36,32,0.2);
+        }
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 36px 40px;
+            border-top: 0.5px solid #e6faf8;
+            border-bottom: 0.5px solid #e6faf8;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 2px 20px rgba(45,212,191,0.06);
+        }
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+        .stat-number {
+            font-family: 'Teko', sans-serif;
+            font-size: 52px;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #5a8a87;
+            font-weight: 600;
+            margin-top: 4px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* Features */
+        .features {
+            background: var(--bg-main);
+            padding: 80px 40px;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        .section-label {
+            display: inline-block;
+            background: rgba(45,212,191,0.12);
+            color: #0f8a7e;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 20px;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+        .section-header h2 {
+            font-family: 'Teko', sans-serif;
+            font-size: clamp(32px, 5vw, 54px);
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0 0 12px;
+        }
+        .section-header p {
+            color: #5a8a87;
+            font-size: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .feature-card {
+            background: var(--card-bg);
+            border: 0.5px solid var(--surface-3);
+            border-radius: 20px;
+            padding: 28px;
+            transition: all 0.25s;
+            box-shadow: 0 2px 12px rgba(45,212,191,0.06);
+        }
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+            box-shadow: 0 16px 40px rgba(45,212,191,0.14);
+        }
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 14px;
+        }
+        .feature-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .feature-card p {
+            font-size: 14px;
+            color: #5a8a87;
+            line-height: 1.6;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            background: var(--card-bg);
+            padding: 80px 40px;
+        }
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .step {
+            text-align: center;
+            padding: 24px;
+        }
+        .step-number {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(45,212,191,0.12);
+            border: 1.5px solid rgba(45,212,191,0.3);
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+        .step h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .step p {
+            font-size: 13px;
+            color: #5a8a87;
+            line-height: 1.6;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: #0f2420;
+            padding: 80px 40px;
+            text-align: center;
+        }
+        .cta-section h2 {
+            font-family: 'Teko', sans-serif;
+            font-size: clamp(36px, 6vw, 64px);
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+        .cta-section h2 span {
+            color: var(--primary);
+        }
+        .cta-section p {
+            color: rgba(255,255,255,0.5);
+            font-size: 15px;
+            margin-bottom: 32px;
+        }
+
+        /* Contact */
+        .contact {
+            background: var(--bg-main);
+            padding: 80px 40px;
+        }
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            background: var(--card-bg);
+            padding: 1.2rem 1.5rem;
+            border-radius: 14px;
+            border: 0.5px solid var(--surface-3);
+            box-shadow: 0 2px 12px rgba(45,212,191,0.06);
+        }
+        .info-item .icon { font-size: 1.8rem; }
+        .info-item p { color: #5a8a87; }
+        .contact-info a {
+            color: #5a8a87;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .contact-info a:hover { color: var(--primary); }
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .contact input,
+        .contact textarea {
+            background: var(--card-bg);
+            border: 0.5px solid var(--surface-3);
+            border-radius: 12px;
+            color: var(--text-main);
+            padding: 13px 16px;
+            width: 100%;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+            font-family: 'Outfit', sans-serif;
+        }
+        .contact input:focus,
+        .contact textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(45,212,191,0.1);
+        }
+        .contact input::placeholder,
+        .contact textarea::placeholder {
+            color: #aaa;
+        }
+        .contact button[type="submit"] {
+            background: var(--primary);
+            color: var(--text-main);
+            font-weight: 800;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 32px;
+            font-size: 15px;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s;
+            font-family: 'Outfit', sans-serif;
+        }
+        .contact button[type="submit"]:hover {
+            opacity: 0.85;
+        }
+
+        /* Footer */
+        footer {
+            background: #0f2420;
+            color: rgba(255,255,255,0.35);
+            text-align: center;
+            padding: 28px 40px;
+            font-size: 13px;
+        }
+        footer a { color: var(--primary); text-decoration: none; }
+
+        /* Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            #navbar { padding: 12px 20px; }
+            .hero { padding-top: 60px; }
+            .hero h1 { font-size: clamp(50px, 15vw, 90px); }
+            .cta-group { flex-direction: column; width: 100%; }
+            .btn { width: 100%; text-align: center; }
+            .features, .how-it-works, .contact, .cta-section { padding: 60px 20px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .steps-grid { grid-template-columns: 1fr; }
+            .contact-container { grid-template-columns: 1fr; gap: 2rem; }
+            .stats-bar { padding: 24px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav id="navbar">
+        <div class="justplay-logo" style="display:flex; align-items:center; gap:10px; text-decoration:none; cursor:pointer;">
+          <svg width="42" height="42" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="ballGrad" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#7fffd4"/>
+                <stop offset="40%" stop-color="#2dd4bf"/>
+                <stop offset="100%" stop-color="#0a6e65"/>
+              </radialGradient>
+              <radialGradient id="ballShine" cx="30%" cy="25%" r="35%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.7)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="46" fill="url(#ballGrad)"/>
+            <polygon points="50,26 65,37 60,55 40,55 35,37" fill="rgba(0,0,0,0.25)"/>
+            <polygon points="20,24 35,24 35,37 22,43 14,34" fill="rgba(0,0,0,0.2)"/>
+            <polygon points="80,24 86,34 78,43 65,37 65,24" fill="rgba(0,0,0,0.2)"/>
+            <polygon points="16,57 25,67 20,80 8,71 8,59" fill="rgba(0,0,0,0.2)"/>
+            <polygon points="84,57 92,59 92,71 80,80 75,67" fill="rgba(0,0,0,0.2)"/>
+            <polygon points="40,55 60,55 65,68 50,77 35,68" fill="rgba(0,0,0,0.25)"/>
+            <circle cx="50" cy="50" r="46" fill="url(#ballShine)"/>
+            <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+          </svg>
+          <div style="display:flex; flex-direction:column; line-height:1;">
+            <span style="font-size:10px; font-weight:500; color:#888; letter-spacing:0.15em;">JUST</span>
+            <span style="font-size:26px; font-weight:900; color:#1a1a1a; letter-spacing:-1px; line-height:1;">PL<span style="color:#2dd4bf;">AY</span></span>
+          </div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#cta">Join Now</a></li>
+        </ul>
+        <button id="theme-toggle" onclick="toggleDarkMode()" title="Toggle dark mode" style="
+          width: 38px; height: 38px;
+          border-radius: 50%;
+          border: 0.5px solid var(--border);
+          background: var(--surface);
+          cursor: pointer;
+          display: flex; align-items: center;
+          justify-content: center;
+          font-size: 18px;
+          transition: all 0.2s;
+          margin-right: 8px;
+        ">🌙</button>
+        <a href="#" onclick="goToApp(); return false;" class="nav-btn">Open App &rarr;</a>
+    </nav>
+
+    <!-- HERO -->
+    <section id="home" class="hero">
+        <canvas id="particles-canvas"></canvas>
+
+        <div class="floating-ball" style="width:100px; height:100px; top:55%; left:8%; animation-duration:9s;"></div>
+        <div class="floating-ball" style="width:50px; height:50px; top:15%; left:78%; animation-duration:6s;"></div>
+        <div class="floating-ball" style="width:140px; height:140px; top:35%; left:62%; animation-duration:11s;"></div>
+        <div class="floating-ball" style="width:30px; height:30px; top:70%; left:45%; animation-duration:7s;"></div>
+
+        <div class="hero-content">
+            <span class="hero-eyebrow">&#9917; The Ultimate Football Platform</span>
+            <h1>
+                THE PITCH
+                <span class="title-highlight">AWAITS</span>
+            </h1>
+            <p class="subtitle">ORGANIZE &middot; COMPETE &middot; DOMINATE</p>
+            <div class="cta-group">
+                <a href="#" onclick="goToApp(); return false;" class="btn btn-primary">&#9889; Create Match</a>
+                <a href="#" onclick="goToApp(); return false;" class="btn btn-secondary">&#127967; Browse Stadiums</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar" id="stats">
+        <div class="stat-item reveal">
+            <div class="stat-number" id="stat-players">0</div>
+            <div class="stat-label">Active Players</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-1">
+            <div class="stat-number" id="stat-stadiums">0</div>
+            <div class="stat-label">Registered Fields</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-2">
+            <div class="stat-number" id="stat-matches">0</div>
+            <div class="stat-label">Matches Played</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-3">
+            <div class="stat-number" id="stat-rating">0</div>
+            <div class="stat-label">Avg. Rating</div>
+        </div>
+    </div>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+        <div class="section-header reveal">
+            <span class="section-label">Features</span>
+            <h2>Why Just Play?</h2>
+            <p>The easiest way to organize amateur football matches, find players, and book stadiums in your city.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <div class="feature-icon">&#127967;&#65039;</div>
+                <h3>Book Stadiums</h3>
+                <p>Find the best pitches near you. View real-time availability, prices, and amenities before you book.</p>
+            </div>
+            <div class="feature-card reveal reveal-delay-1">
+                <div class="feature-icon">&#9889;</div>
+                <h3>Instant Matchmaking</h3>
+                <p>Missing a player? Open your match to the community and find teammates instantly.</p>
+            </div>
+            <div class="feature-card reveal reveal-delay-2">
+                <div class="feature-icon">&#127942;</div>
+                <h3>Track Stats</h3>
+                <p>Build your profile, track your wins, and climb the local leaderboards. Become a legend.</p>
+            </div>
+            <div class="feature-card reveal reveal-delay-3">
+                <div class="feature-icon">&#128172;</div>
+                <h3>Team Chat</h3>
+                <p>Coordinate with your teammates in real-time. Plan strategies and stay connected before every match.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="how">
+        <div class="section-header reveal">
+            <span class="section-label">How It Works</span>
+            <h2>Get Started in Minutes</h2>
+            <p>Three simple steps to your next match.</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step reveal">
+                <div class="step-number">1</div>
+                <h3>Create Account</h3>
+                <p>Sign up in seconds with your email. Set your position, level, and wilaya.</p>
+            </div>
+            <div class="step reveal reveal-delay-1">
+                <div class="step-number">2</div>
+                <h3>Find or Create</h3>
+                <p>Browse open matches nearby or create your own and invite players to join.</p>
+            </div>
+            <div class="step reveal reveal-delay-2">
+                <div class="step-number">3</div>
+                <h3>Play &amp; Rate</h3>
+                <p>Show up, compete, and rate the experience. Build your reputation over time.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA / JOIN NOW -->
+    <section class="cta-section" id="cta">
+        <div class="section-header reveal">
+            <h2>READY TO <span>PLAY</span>?</h2>
+            <p>Join thousands of players already organizing matches in their city.</p>
+        </div>
+        <div class="cta-group reveal">
+            <a href="#" onclick="goToApp(); return false;" class="btn btn-primary">&#9889; Join Now &mdash; It's Free</a>
+            <a href="#contact" class="btn btn-secondary">&#128172; Contact Us</a>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact">
+        <div class="section-header reveal">
+            <span class="section-label">Contact</span>
+            <h2>Contact Us</h2>
+            <p>If you have any questions, suggestions, or feedback regarding the platform, feel free to contact us.</p>
+        </div>
+        <div class="contact-container">
+            <div class="contact-info reveal">
+                <div class="info-item">
+                    <span class="icon">&#128231;</span>
+                    <p><a href="mailto:imadamazit@gmail.com">imadamazit@gmail.com</a></p>
+                </div>
+                <div class="info-item">
+                    <span class="icon">&#128205;</span>
+                    <p>Bordj Bou Arreridj, Algeria</p>
+                </div>
+            </div>
+            <form class="contact-form reveal reveal-delay-1">
+                <input type="text" placeholder="Full Name" required>
+                <input type="email" placeholder="Email Address" required>
+                <input type="text" placeholder="Subject" required>
+                <textarea placeholder="Message" rows="5" required></textarea>
+                <button type="submit">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 Just Play. Built with passion in Bordj Bou Arreridj. <a href="#home">Back to top</a></p>
+    </footer>
+
+    <div id="auth-modal" style="
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    ">
+      <div style="
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 32px;
+        width: 100%;
+        max-width: 400px;
+        margin: 20px;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+        position: relative;
+      ">
+
+        <!-- Close button -->
+        <button onclick="closeAuth()" style="
+          position: absolute; top: 16px; right: 16px;
+          background: #f0f0f0; border: none;
+          width: 32px; height: 32px;
+          border-radius: 50%; cursor: pointer;
+          font-size: 16px; color: #666;
+        ">&#10005;</button>
+
+        <!-- Logo -->
+        <div style="text-align:center; margin-bottom:24px;">
+          <span style="font-size:22px; font-weight:900; color:#1a1a1a;">JUST</span>
+          <span style="font-size:22px; font-weight:900; color:var(--primary);">PLAY</span>
+        </div>
+
+        <!-- Tabs -->
+        <div style="
+          display: flex;
+          background: #f4f4f4;
+          border-radius: 12px;
+          padding: 4px;
+          margin-bottom: 24px;
+        ">
+          <button id="tab-login" onclick="switchTab('login')" style="
+            flex: 1; padding: 10px;
+            border-radius: 10px;
+            border: none; cursor: pointer;
+            font-size: 14px; font-weight: 700;
+            background: var(--primary); color: #0a1f1c;
+            transition: all 0.2s;
+          ">Login</button>
+          <button id="tab-register" onclick="switchTab('register')" style="
+            flex: 1; padding: 10px;
+            border-radius: 10px;
+            border: none; cursor: pointer;
+            font-size: 14px; font-weight: 600;
+            background: transparent; color: #888;
+            transition: all 0.2s;
+          ">Register</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="login-form">
+          <input id="login-email" type="email" placeholder="Email address" style="
+            width:100%; padding:12px 16px;
+            border-radius:12px;
+            border:1px solid #e8e8e8;
+            font-size:14px; margin-bottom:12px;
+            box-sizing:border-box; outline:none;
+          "/>
+          <input id="login-password" type="password" placeholder="Password" style="
+            width:100%; padding:12px 16px;
+            border-radius:12px;
+            border:1px solid #e8e8e8;
+            font-size:14px; margin-bottom:20px;
+            box-sizing:border-box; outline:none;
+          "/>
+          <div id="login-error" style="
+            color:#e74c3c; font-size:13px;
+            margin-bottom:12px; display:none;
+          "></div>
+          <button onclick="submitLogin()" style="
+            width:100%; padding:13px;
+            background:var(--primary); color:#ffffff;
+            border:none; border-radius:12px;
+            font-size:15px; font-weight:800;
+            cursor:pointer;
+            transition: opacity 0.2s;
+          ">Login &rarr;</button>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="register-form" style="display:none;">
+          <input id="reg-name" type="text" placeholder="Full name" style="
+            width:100%; padding:12px 16px;
+            border-radius:12px;
+            border:1px solid #e8e8e8;
+            font-size:14px; margin-bottom:12px;
+            box-sizing:border-box; outline:none;
+          "/>
+          <input id="reg-email" type="email" placeholder="Email address" style="
+            width:100%; padding:12px 16px;
+            border-radius:12px;
+            border:1px solid #e8e8e8;
+            font-size:14px; margin-bottom:12px;
+            box-sizing:border-box; outline:none;
+          "/>
+          <input id="reg-password" type="password" placeholder="Password" style="
+            width:100%; padding:12px 16px;
+            border-radius:12px;
+            border:1px solid #e8e8e8;
+            font-size:14px; margin-bottom:12px;
+            box-sizing:border-box; outline:none;
+          "/>
+          <select id="reg-wilaya" style="
+            width:100%; padding:12px 16px;
+            border-radius:12px;
+            border:1px solid #e8e8e8;
+            font-size:14px; margin-bottom:20px;
+            box-sizing:border-box; outline:none;
+            background:#fff; color:#1a1a1a;
+          ">
+            <option value="">Select Wilaya</option>
+            <option value="adrar">01 - Adrar</option>
+            <option value="chlef">02 - Chlef</option>
+            <option value="laghouat">03 - Laghouat</option>
+            <option value="oum-el-bouaghi">04 - Oum El Bouaghi</option>
+            <option value="batna">05 - Batna</option>
+            <option value="bejaia">06 - Béjaïa</option>
+            <option value="biskra">07 - Biskra</option>
+            <option value="bechar">08 - Béchar</option>
+            <option value="blida">09 - Blida</option>
+            <option value="bouira">10 - Bouira</option>
+            <option value="tamanrasset">11 - Tamanrasset</option>
+            <option value="tebessa">12 - Tébessa</option>
+            <option value="tlemcen">13 - Tlemcen</option>
+            <option value="tiaret">14 - Tiaret</option>
+            <option value="tizi-ouzou">15 - Tizi Ouzou</option>
+            <option value="alger">16 - Alger</option>
+            <option value="djelfa">17 - Djelfa</option>
+            <option value="jijel">18 - Jijel</option>
+            <option value="setif">19 - Sétif</option>
+            <option value="saida">20 - Saïda</option>
+            <option value="skikda">21 - Skikda</option>
+            <option value="sidi-bel-abbes">22 - Sidi Bel Abbès</option>
+            <option value="annaba">23 - Annaba</option>
+            <option value="guelma">24 - Guelma</option>
+            <option value="constantine">25 - Constantine</option>
+            <option value="medea">26 - Médéa</option>
+            <option value="mostaganem">27 - Mostaganem</option>
+            <option value="msila">28 - M'Sila</option>
+            <option value="mascara">29 - Mascara</option>
+            <option value="ouargla">30 - Ouargla</option>
+            <option value="oran">31 - Oran</option>
+            <option value="el-bayadh">32 - El Bayadh</option>
+            <option value="illizi">33 - Illizi</option>
+            <option value="bordj-bou-arreridj">34 - Bordj Bou Arréridj</option>
+            <option value="boumerdes">35 - Boumerdès</option>
+            <option value="el-tarf">36 - El Tarf</option>
+            <option value="tindouf">37 - Tindouf</option>
+            <option value="tissemsilt">38 - Tissemsilt</option>
+            <option value="el-oued">39 - El Oued</option>
+            <option value="khenchela">40 - Khenchela</option>
+            <option value="souk-ahras">41 - Souk Ahras</option>
+            <option value="tipaza">42 - Tipaza</option>
+            <option value="mila">43 - Mila</option>
+            <option value="ain-defla">44 - Aïn Defla</option>
+            <option value="naama">45 - Naâma</option>
+            <option value="ain-temouchent">46 - Aïn Témouchent</option>
+            <option value="ghardaia">47 - Ghardaïa</option>
+            <option value="relizane">48 - Relizane</option>
+            <option value="timimoun">49 - Timimoun</option>
+            <option value="bordj-badji-mokhtar">50 - Bordj Badji Mokhtar</option>
+            <option value="ouled-djellal">51 - Ouled Djellal</option>
+            <option value="beni-abbes">52 - Béni Abbès</option>
+            <option value="in-salah">53 - In Salah</option>
+            <option value="in-guezzam">54 - In Guezzam</option>
+            <option value="touggourt">55 - Touggourt</option>
+            <option value="djanet">56 - Djanet</option>
+            <option value="el-meghaier">57 - El M'Ghair</option>
+            <option value="el-meniaa">58 - El Meniaa</option>
+          </select>
+          <div id="register-error" style="
+            color:#e74c3c; font-size:13px;
+            margin-bottom:12px; display:none;
+          "></div>
+          <button onclick="submitRegister()" style="
+            width:100%; padding:13px;
+            background:#2dd4bf; color:#ffffff;
+            border:none; border-radius:12px;
+            font-size:15px; font-weight:800;
+            cursor:pointer;
+          ">Create Account &rarr;</button>
+        </div>
+
+      </div>
+    </div>
+
+    <script>
+    // === Navbar scroll shadow ===
+    window.addEventListener('scroll', function() {
+      var nav = document.getElementById('navbar');
+      if(window.scrollY > 20) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    // === Particles ===
+    var canvas = document.getElementById('particles-canvas');
+    var ctx = canvas.getContext('2d');
+    var particles = [];
+    var W, H;
+
+    function resizeCanvas() {
+      var hero = canvas.parentElement;
+      W = canvas.width = hero.offsetWidth;
+      H = canvas.height = hero.offsetHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    for(var i = 0; i < 60; i++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2 + 0.5,
+        dx: (Math.random() - 0.5) * 0.35,
+        dy: (Math.random() - 0.5) * 0.35,
+        o: Math.random() * 0.25 + 0.08
+      });
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(function(p) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(45,212,191,' + p.o + ')';
+        ctx.fill();
+        p.x += p.dx;
+        p.y += p.dy;
+        if(p.x < 0 || p.x > W) p.dx *= -1;
+        if(p.y < 0 || p.y > H) p.dy *= -1;
+      });
+      particles.forEach(function(p, i) {
+        particles.slice(i+1).forEach(function(p2){
+          var d = Math.hypot(p.x-p2.x, p.y-p2.y);
+          if(d < 90) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = 'rgba(45,212,191,' + (0.12*(1-d/90)) + ')';
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        });
+      });
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    // === Reveal on scroll ===
+    var revealObserver = new IntersectionObserver(
+      function(entries) {
+        entries.forEach(function(e) {
+          if(e.isIntersecting) e.target.classList.add('visible');
+        });
+      }, { threshold: 0.12 }
+    );
+    document.querySelectorAll('.reveal').forEach(function(el) {
+      revealObserver.observe(el);
+    });
+
+    // === Animated counters ===
+    function animateCount(el, target, isFloat, delay) {
+      setTimeout(function() {
+        var t0 = null;
+        var dur = 1800;
+        function step(ts) {
+          if(!t0) t0 = ts;
+          var p = Math.min((ts-t0)/dur, 1);
+          var e = 1 - Math.pow(1-p, 3);
+          var v = target * e;
+          el.textContent = isFloat
+            ? v.toFixed(1)
+            : Math.floor(v).toLocaleString();
+          if(p < 1) requestAnimationFrame(step);
+          else el.textContent = isFloat
+            ? target.toFixed(1)
+            : target.toLocaleString();
+        }
+        requestAnimationFrame(step);
+      }, delay);
+    }
+
+    fetch('api/get_stats.php')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        animateCount(document.getElementById('stat-players'), data.players, false, 300);
+        animateCount(document.getElementById('stat-stadiums'), data.stadiums, false, 500);
+        animateCount(document.getElementById('stat-matches'), data.matches, false, 700);
+        animateCount(document.getElementById('stat-rating'), data.rating, true, 900);
+      })
+      .catch(function() {
+        animateCount(document.getElementById('stat-players'), 2400, false, 300);
+        animateCount(document.getElementById('stat-stadiums'), 180, false, 500);
+        animateCount(document.getElementById('stat-matches'), 950, false, 700);
+        animateCount(document.getElementById('stat-rating'), 4.8, true, 900);
+      });
+
+    // === Smooth scroll for anchor links ===
+    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+      anchor.addEventListener('click', function(e) {
+        var target = document.querySelector(this.getAttribute('href'));
+        if(target) {
+          e.preventDefault();
+          var navH = document.getElementById('navbar').offsetHeight;
+          var top = target.getBoundingClientRect().top + window.scrollY - navH;
+          window.scrollTo({top: top, behavior: 'smooth'});
+        }
+      });
+    });
+
+    // === Auth functions ===
+    function goToApp() {
+      var user = localStorage.getItem('justplay_user');
+      if(user) {
+        window.location.href = 'app.html';
+      } else {
+        openAuth();
+      }
+    }
+
+    function openAuth() {
+      var modal = document.getElementById('auth-modal');
+      if(modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+      } else {
+        window.location.href = 'app.html#login';
+      }
+    }
+
+    function closeAuth() {
+      var modal = document.getElementById('auth-modal');
+      if(modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+      }
+    }
+
+    function switchTab(tab) {
+      var lf = document.getElementById('login-form');
+      var rf = document.getElementById('register-form');
+      var tl = document.getElementById('tab-login');
+      var tr = document.getElementById('tab-register');
+      if(tab === 'login') {
+        lf.style.display = 'block';
+        rf.style.display = 'none';
+        tl.style.background = 'var(--primary)';
+        tl.style.color = '#0f2420';
+        tr.style.background = 'transparent';
+        tr.style.color = '#888';
+      } else {
+        lf.style.display = 'none';
+        rf.style.display = 'block';
+        tr.style.background = 'var(--primary)';
+        tr.style.color = '#0f2420';
+        tl.style.background = 'transparent';
+        tl.style.color = '#888';
+      }
+    }
+
+    function submitLogin() {
+      var email = document.getElementById('login-email').value.trim();
+      var password = document.getElementById('login-password').value.trim();
+      var err = document.getElementById('login-error');
+      if(!email || !password) {
+        err.textContent = 'Please fill in all fields';
+        err.style.display = 'block';
+        return;
+      }
+      err.style.display = 'none';
+      fetch('api/login.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({email: email, password: password})
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if(data.success) {
+          localStorage.setItem('justplay_user', JSON.stringify(data.user));
+          closeAuth();
+          window.location.href = 'app.html';
+        } else {
+          err.textContent = data.message;
+          err.style.display = 'block';
+        }
+      })
+      .catch(function() {
+        err.textContent = 'Connection error. Is WAMP running?';
+        err.style.display = 'block';
+      });
+    }
+
+    function submitRegister() {
+      var name = document.getElementById('reg-name').value.trim();
+      var email = document.getElementById('reg-email').value.trim();
+      var password = document.getElementById('reg-password').value.trim();
+      var wilaya = document.getElementById('reg-wilaya').value;
+      var err = document.getElementById('register-error');
+      if(!name || !email || !password) {
+        err.textContent = 'Please fill in all fields';
+        err.style.display = 'block';
+        return;
+      }
+      if(password.length < 6) {
+        err.textContent = 'Password must be at least 6 characters';
+        err.style.display = 'block';
+        return;
+      }
+      err.style.display = 'none';
+      fetch('api/register.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({name: name, email: email, password: password, wilaya: wilaya})
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if(data.success) {
+          localStorage.setItem('justplay_user', JSON.stringify(data.user));
+          closeAuth();
+          window.location.href = 'app.html';
+        } else {
+          err.textContent = data.message;
+          err.style.display = 'block';
+        }
+      })
+      .catch(function() {
+        err.textContent = 'Connection error. Is WAMP running?';
+        err.style.display = 'block';
+      });
+    }
+
+    var authModal = document.getElementById('auth-modal');
+    if(authModal) {
+      authModal.addEventListener('click', function(e) {
+        if(e.target === this) closeAuth();
+      });
+    }
+
+    // Sync dark mode & theme with app.html
+    function toggleDarkMode() {
+      var body = document.body;
+      var isDark = body.classList.toggle('dark-mode');
+      localStorage.setItem('justplay-theme', isDark ? 'dark' : 'light');
+      updateToggleIcon(isDark);
+    }
+
+    function updateToggleIcon(isDark) {
+      var btn1 = document.getElementById('theme-toggle');
+      var btn2 = document.getElementById('theme-toggle-app');
+      var icon = isDark ? '☀️' : '🌙';
+      if(btn1) btn1.textContent = icon;
+      if(btn2) btn2.textContent = icon;
+    }
+
+    function initTheme() {
+      var saved = localStorage.getItem('justplay-theme');
+      if(saved === 'dark') {
+        document.body.classList.add('dark-mode');
+        updateToggleIcon(true);
+      }
+    }
+
+    initTheme();
+    </script>
+
+</body>
+</html>

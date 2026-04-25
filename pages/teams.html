@@ -1,0 +1,195 @@
+<style>
+  .teams-header {
+    background: var(--surface, #fff);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 0.5px solid var(--border, #e6faf8);
+  }
+
+  .teams-header-main,
+  .teams-header-right {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .teams-header-main {
+    gap: 8px;
+    flex: 1;
+  }
+
+  .teams-header-right {
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  .teams-header-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text, #0f2420);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  #teams-user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(45, 212, 191, 0.15);
+    border: 1.5px solid #2dd4bf;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2dd4bf;
+    flex-shrink: 0;
+  }
+
+  #teams-user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted, #5a8a87);
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .teams-new-team-btn {
+    background: #2dd4bf;
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .teams-header {
+      padding: 14px 16px;
+    }
+
+    #teams-user-name {
+      max-width: 90px;
+    }
+
+    .teams-header-title {
+      font-size: 17px;
+    }
+
+    .teams-new-team-btn {
+      padding: 7px 12px;
+    }
+  }
+</style>
+
+<div class="app-content" style="
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    padding-top: 54px;
+    background: var(--bg, #f0fafa);
+    overflow-y: auto;
+    z-index: 100;
+    box-sizing: border-box;
+  ">
+
+    <!-- Header -->
+    <div class="teams-header">
+      <div class="teams-header-main">
+        <h2 class="teams-header-title">My Teams</h2>
+        <div id="teams-user-avatar">P</div>
+        <span id="teams-user-name">Player</span>
+      </div>
+      <div class="teams-header-right">
+        <button onclick="navigateTo('create-team')" class="teams-new-team-btn">+ New Team</button>
+      </div>
+    </div>
+
+    <!-- Search bar -->
+    <div style="padding: 14px 16px;">
+      <input type="text" placeholder="Search your teams..."
+        oninput="searchTeams(this.value)"
+        style="
+          width: 100%;
+          padding: 10px 16px;
+          border-radius: 12px;
+          border: 0.5px solid var(--border, #e6faf8);
+          background: var(--surface, #fff);
+          font-size: 14px;
+          color: var(--text, #0f2420);
+          box-sizing: border-box;
+          outline: none;
+      "/>
+    </div>
+
+    <!-- Teams list (dynamic) -->
+    <div style="padding: 0 16px; display:flex; flex-direction:column; gap:12px; margin-bottom:80px;" id="teams-list">
+    </div>
+
+    <!-- Floating Add Team Button -->
+    <button onclick="navigateTo('create-team')" style="
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      z-index: 110;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2dd4bf, #1a9e8f);
+      color: #fff;
+      border: none;
+      font-size: 28px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(45,212,191,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">+</button>
+  </div>
+
+  <!-- CREATE TEAM PAGE -->
+  <div id="page-create-team" class="page" style="
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: var(--bg, #f0fafa);
+    overflow-y: auto;
+    z-index: 100;
+    box-sizing: border-box;
+  ">
+    <!-- Header -->
+    <div style="
+      background: var(--surface, #fff); padding: 16px 20px;
+      display: flex; align-items: center; gap: 14px;
+      border-bottom: 0.5px solid var(--border, #e6faf8);
+      position: sticky; top: 0; z-index: 10;
+    ">
+      <button onclick="goBack()" style="
+        width: 34px; height: 34px; border-radius: 50%;
+        border: 1px solid var(--border, #e6faf8); background: var(--surface, #fff);
+        color: #2dd4bf; font-size: 16px; cursor: pointer;
+        display: flex; align-items: center;
+        justify-content: center;">&larr;</button>
+      <h2 style="font-size:18px; font-weight:700;
+        color:var(--text, #0f2420); margin:0;">Create Team</h2>
+    </div>
+
+    <!-- Form -->
+    <div style="padding: 20px 16px;
+      display: flex; flex-direction: column;
+      gap: 16px; margin-bottom: 80px;">
+      <!-- Team name input will be rendered by app.js -->
+    </div>
+  </div>

@@ -1,0 +1,221 @@
+<div class="app-content">
+  <div class="page-heading">
+    <h1>📍 Explore Stadiums</h1>
+    <p>Find and book the best football fields near you.</p>
+  </div>
+  <div class="search-bar">
+    <div class="search-input-wrapper">
+      <span class="search-icon">🔍</span>
+      <label class="visually-hidden" for="map-search-input">Search stadiums</label>
+      <input type="text" class="search-input" id="map-search-input" placeholder="Search by name or location..."
+        oninput="filterStadiums(this.value)">
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="openCreateMatchModal()">+ Create Match</button>
+  </div>
+
+  <div class="map-layout">
+
+    <!-- LEFT: Map (60%) -->
+    <div class="stadiums-map-col">
+      <div class="map-panel-header">
+        <span class="dash-panel-title">🗺️ Interactive Map</span>
+        <span style="font-size:.78rem;color:var(--text-dim);">Click a marker to view details</span>
+      
+      </div>
+      <div class="map-panel-body">
+        <div id="map"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Nearby Stadiums list (40%) -->
+    <div class="stadiums-list-col">
+      <div class="dash-panel">
+        <div class="dash-panel-header">
+          <span class="dash-panel-title">🏟️ Nearby Stadiums</span>
+        </div>
+        <div id="stadium-list"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- STADIUM DETAIL -->
+<div id="page-stadium-detail" class="page" style="display:none;">
+  <div class="app-content">
+    <button class="btn btn-secondary btn-sm mb-4" onclick="goBack()">← Back</button>
+    <div class="dash-grid-2">
+      <div>
+        <img class="stadium-hero-img" id="stadium-detail-img"
+          src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Stadium"
+          style="width:100%;height:260px;object-fit:cover;border-radius:var(--radius-lg);border:1px solid var(--border);margin-bottom:20px;">
+        <h1 class="stadium-detail-name" id="stadium-detail-name"
+          style="font-family:'Teko',sans-serif;font-size:2.2rem;color:var(--text-light);margin-bottom:6px;"></h1>
+        <div id="stadium-detail-address"
+          style="font-size:.88rem;color:var(--text-dim);display:flex;gap:6px;margin-bottom:20px;">
+          <span>📍</span><span id="stadium-address-text"></span>
+        </div>
+        <div class="detail-stats" style="display:flex;gap:14px;margin-bottom:24px;">
+          <div
+            style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;">
+            <div id="stadium-detail-price"
+              style="font-family:'Teko',sans-serif;font-size:1.6rem;font-weight:700;color:var(--primary-bright);">
+            </div>
+            <div style="font-size:.7rem;color:var(--text-dim);margin-top:3px;">Per Hour</div>
+          </div>
+          <div
+            style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;">
+            <div id="stadium-detail-rating"
+              style="font-family:'Teko',sans-serif;font-size:1.6rem;font-weight:700;color:var(--primary-bright);">
+            </div>
+            <div style="font-size:.7rem;color:var(--text-dim);margin-top:3px;">Rating</div>
+          </div>
+          <div
+            style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;">
+            <div id="stadium-detail-surface"
+              style="font-family:'Teko',sans-serif;font-size:1.6rem;font-weight:700;color:var(--primary-bright);">
+            </div>
+            <div style="font-size:.7rem;color:var(--text-dim);margin-top:3px;">Surface</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg btn-block" id="book-stadium-btn"
+          onclick="bookStadium()">⚡ Book Now</button>
+      </div>
+      <div>
+        <div class="dash-panel mb-4">
+          <div class="dash-panel-header"><span class="dash-panel-title">🕐 Available Slots</span></div>
+          <div class="dash-panel-body">
+            <div class="time-slots" id="stadium-time-slots" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          </div>
+        </div>
+        <div class="dash-panel mb-4">
+          <div class="dash-panel-header"><span class="dash-panel-title">✨ Amenities</span></div>
+          <div class="dash-panel-body">
+            <div id="stadium-amenities" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          </div>
+        </div>
+        <div id="stadium-mini-map"
+          style="height:200px;border-radius:var(--radius-lg);border:1px solid var(--border);overflow:hidden;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE MATCH PAGE -->
+<div id="page-create-match" class="page" style="display:none;">
+  <div style="background: var(--surface, #fff); padding: 16px 20px; display: flex; align-items: center; gap: 14px; border-bottom: 0.5px solid var(--border, #e8f5e9); position: sticky; top: 0; z-index: 10;">
+    <button onclick="goBack()" style="width:34px; height:34px; border-radius:50%; border:1px solid var(--border,#e8f5e9); background:transparent; color:#2dd4bf; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">←</button>
+    <h2 style="font-size:18px; font-weight:700; color:var(--text,#1a2e1a); margin:0;">Create Match</h2>
+  </div>
+  <form id="create-match-form" style="padding:20px 16px; margin-bottom:80px; max-width:500px; margin:auto;">
+    <div style="display:flex;flex-direction:column; gap:14px;">
+      <div>
+        <label style="font-size:12px;color:var(--text-muted,#7a9a7a);font-weight:600;letter-spacing:0.05em;">MATCH TYPE *</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px; margin-top:10px;">
+          <div id="cm-type-public" onclick="selectMatchType('public')" style="border-radius:12px;border:2px solid #2dd4bf;background:#e6faf8;padding:14px; cursor:pointer;text-align:center;">
+            <div style="font-size:24px;margin-bottom:6px;">🌍</div>
+            <div style="font-size:13px;font-weight:700;color:var(--text,#1a2e1a);">Public</div>
+            <div style="font-size:10px;color:var(--text-muted,#7a9a7a);margin-top:2px;">Anyone can join</div>
+          </div>
+          <div id="cm-type-private" onclick="selectMatchType('private')" style="border-radius:12px;border:0.5px solid var(--border,#e8f5e9);background:var(--surface,#fff);padding:14px; cursor:pointer;text-align:center;">
+            <div style="font-size:24px;margin-bottom:6px;">🔒</div>
+            <div style="font-size:13px;font-weight:700;color:var(--text,#1a2e1a);">Private</div>
+            <div style="font-size:10px;color:var(--text-muted,#7a9a7a);margin-top:2px;">Invite only</div>
+          </div>
+        </div>
+      </div>
+      <div id="cm-code-section" style="display:none;background:#fff8e6;border:0.5px solid #f0c060;border-radius:12px; padding:14px;">
+        <div style="font-size:12px;color:#7a5a00; font-weight:600;margin-bottom:8px;">🔑 MATCH CODE</div>
+        <div style="display:flex;align-items:center; gap:8px;">
+          <div id="cm-code-display" style="flex:1; background:#fff;border:0.5px solid #f0c060;border-radius:10px; padding:12px;font-size:20px; font-weight:900;color:#0f2420; letter-spacing:0.2em;text-align:center;">------</div>
+          <button type="button" onclick="copyMatchCode()" style="background:#f0c060;color:#0f2420; border:none;border-radius:10px; padding:12px;font-size:13px; font-weight:700;cursor:pointer;">📋</button>
+          <button type="button" onclick="generateCode()" style="background:#fff;color:#7a5a00;border:0.5px solid #f0c060;border-radius:10px; padding:12px;cursor:pointer;">🔄</button>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--text-muted,#7a9a7a);font-weight:600;letter-spacing:0.05em;">MATCH TITLE *</label>
+        <input id="cm-title" type="text" placeholder="e.g. Friday Night Match" style="width:100%; margin-top:8px;padding:12px 16px; border-radius:12px;border:0.5px solid var(--border,#e8f5e9);background:var(--surface,#fff);color:var(--text,#1a2e1a);font-size:15px; box-sizing:border-box;outline:none;"/>
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--text-muted,#7a9a7a);font-weight:600;letter-spacing:0.05em;">STADIUM *</label>
+        <select id="cm-stadium" style="width:100%; margin-top:8px;padding:12px 16px; border-radius:12px;border:0.5px solid var(--border,#e8f5e9);background:var(--surface,#fff);color:var(--text,#1a2e1a);font-size:14px; box-sizing:border-box;outline:none;">
+          <option value="">Select a stadium...</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div><label style="font-size:12px;color:var(--text-muted,#7a9a7a);font-weight:600;">DATE *</label>
+          <input id="cm-date" type="date" style="width:100%; margin-top:8px;padding:12px 14px; border-radius:12px;border:0.5px solid var(--border,#e8f5e9);background:var(--surface,#fff);color:var(--text,#1a2e1a);font-size:13px; box-sizing:border-box;outline:none;"/></div>
+        <div><label style="font-size:12px;color:var(--text-muted,#7a9a7a);font-weight:600;">TIME *</label>
+          <input id="cm-time" type="time" style="width:100%; margin-top:8px;padding:12px 14px; border-radius:12px;border:0.5px solid var(--border,#e8f5e9);background:var(--surface,#fff);color:var(--text,#1a2e1a);font-size:13px; box-sizing:border-box;outline:none;"/></div>
+      </div>
+      <div><label style="font-size:12px;color:var(--text-muted,#7a9a7a);font-weight:600;letter-spacing:0.05em;">PLAYERS NEEDED</label>
+        <select id="cm-players" style="width:100%; margin-top:8px;padding:12px 16px; border-radius:12px;border:0.5px solid var(--border,#e8f5e9);background:var(--surface,#fff);color:var(--text,#1a2e1a);font-size:14px; box-sizing:border-box;outline:none;">
+          <option value="6">6 Players</option>
+          <option value="8">8 Players</option>
+          <option value="10" selected>10 Players</option>
+          <option value="12">12 Players</option>
+          <option value="14">14 Players</option>
+          <option value="22">22 Players</option>
+        </select></div>
+      <div><label style="font-size:12px;color:var(--text-muted,#7a9a7a);font-weight:600;letter-spacing:0.05em;">SKILL LEVEL</label>
+        <select id="cm-skill" style="width:100%; margin-top:8px;padding:12px 16px; border-radius:12px;border:0.5px solid var(--border,#e8f5e9);background:var(--surface,#fff);color:var(--text,#1a2e1a);font-size:14px; box-sizing:border-box;outline:none;">
+          <option value="beginner">🟢 Beginner</option>
+          <option value="intermediate" selected>🟡 Intermediate</option>
+          <option value="advanced">🔴 Advanced</option>
+          <option value="pro">⭐ Pro</option>
+        </select></div>
+      <div><label style="font-size:12px;color:var(--text-muted,#7a9a7a);font-weight:600;letter-spacing:0.05em;">ENTRY FEE (DA)</label>
+        <input id="cm-fee" type="number" placeholder="0 = Free" min="0" style="width:100%; margin-top:8px;padding:12px 16px; border-radius:12px;border:0.5px solid var(--border,#e8f5e9);background:var(--surface,#fff);color:var(--text,#1a2e1a);font-size:15px; box-sizing:border-box;outline:none;"/></div>
+      <div id="cm-error" style="display:none;color:#e74c3c; font-size:13px;font-weight:600; padding:10px 14px;background:#fff0f0; border-radius:10px;border:0.5px solid #fcc;"></div>
+      <button type="button" onclick="submitCreateMatch()" style="width:100%; padding:15px;background:#2dd4bf; color:#0a1f1c;border:none; border-radius:14px;font-size:16px; font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(45,212,191,0.3);">⚡ Create Match</button>
+    </div>
+  </form>
+</div>
+
+<!-- MATCH DETAIL -->
+<div id="page-match-detail" class="page" style="display:none;">
+  <div class="app-content">
+    <button class="btn btn-secondary btn-sm mb-4" onclick="goBack()">← Back to Matches</button>
+    <div class="dash-grid-2">
+      <div>
+        <div style="margin-bottom:24px;">
+          <h2 id="match-detail-title"
+            style="font-family:'Teko',sans-serif;font-size:2.2rem;font-weight:700;color:var(--text-light);margin-bottom:10px;">
+          </h2>
+          <p id="match-detail-description" style="color:var(--text-dim); font-size:0.95rem; margin-top:-6px; margin-bottom:14px; line-height:1.5;"></p>
+          <div id="match-detail-meta" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+        </div>
+        <div class="dash-panel mb-4">
+          <div class="dash-panel-header"><span class="dash-panel-title">🏟️ Stadium</span></div>
+          <div class="dash-panel-body">
+            <div id="match-stadium-info" onclick="openStadiumFromMatch()" style="cursor:pointer;"></div>
+          </div>
+        </div>
+        <div class="dash-panel mb-4">
+          <div class="dash-panel-header"><span class="dash-panel-title">📜 Match Rules</span></div>
+          <div class="dash-panel-body">
+            <div id="match-rules" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn btn-primary btn-lg" style="flex:1" id="join-match-btn" onclick="joinMatch(false)">👤 Join</button>
+          <button type="button" class="btn btn-secondary btn-lg" style="flex:1; background:rgba(45, 212, 191, 0.1); border:2px solid #2dd4bf; color:#2dd4bf;" id="join-team-btn" onclick="joinMatch(true)">👥 Join as Team</button>
+        </div>
+      </div>
+      <div>
+        <div class="dash-panel mb-4">
+          <div class="dash-panel-header"><span class="dash-panel-title">📍 Location</span></div>
+          <div id="match-mini-map"
+            style="height:220px;overflow:hidden;border-radius:0 0 var(--radius-lg) var(--radius-lg);"></div>
+        </div>
+        <div class="dash-panel">
+          <div class="dash-panel-header"><span class="dash-panel-title">👥 Players (<span
+                id="match-player-count"></span>)</span></div>
+          <div class="dash-panel-body">
+            <div id="match-players-grid" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

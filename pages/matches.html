@@ -1,0 +1,202 @@
+<div class="app-content" style="
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    padding-top: 54px;
+    background: var(--bg, #f0fafa);
+    overflow-y: auto;
+    z-index: 100;
+    box-sizing: border-box;
+  ">
+
+    <!-- HEADER -->
+    <div style="
+      background: var(--surface, #fff);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.5px solid
+        var(--border, #e6faf8);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    ">
+      <div style="
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      ">
+        <svg width="28" height="28"
+          viewBox="0 0 100 100">
+          <defs>
+            <radialGradient id="mball"
+              cx="35%" cy="30%" r="65%">
+              <stop offset="0%"
+                stop-color="#7fffd4"/>
+              <stop offset="40%"
+                stop-color="#2dd4bf"/>
+              <stop offset="100%"
+                stop-color="#0a6e65"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="46"
+            fill="url(#mball)"/>
+          <polygon
+            points="50,26 65,37 60,55 40,55 35,37"
+            fill="rgba(0,0,0,0.25)"/>
+          <polygon
+            points="20,24 35,24 35,37 22,43 14,34"
+            fill="rgba(0,0,0,0.2)"/>
+          <polygon
+            points="80,24 86,34 78,43 65,37 65,24"
+            fill="rgba(0,0,0,0.2)"/>
+          <polygon
+            points="40,55 60,55 65,68 50,77 35,68"
+            fill="rgba(0,0,0,0.25)"/>
+        </svg>
+        <h2 style="
+          font-size: 22px;
+          font-weight: 900;
+          color: var(--text, #1a2e1a);
+          margin: 0;
+          letter-spacing: -0.5px;
+        ">Matches</h2>
+        <div style="display:flex;align-items:center;gap:5px;margin-right:auto;">
+          <div id="matches-user-avatar" style="
+            width:26px;height:26px;border-radius:50%;
+            background:rgba(45,212,191,0.15);border:1.5px solid #2dd4bf;
+            display:flex;align-items:center;justify-content:center;
+            font-size:12px;font-weight:700;color:#2dd4bf;
+          ">P</div>
+          <span id="matches-user-name" style="
+            font-size:12px;font-weight:600;
+            color:var(--text-muted,#5a8a87);
+            max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+          ">Player</span>
+        </div>
+      </div>
+
+      <button onclick="openCreateMatchModal()"
+        style="
+        background: #2dd4bf !important;
+        color: #0a1f1c !important;
+        border: none;
+        border-radius: 25px;
+        padding: 11px 20px;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 14px
+          rgba(45,212,191,0.35);
+        flex-shrink: 0;
+        opacity: 1 !important;
+        visibility: visible !important;
+      ">⚽ Create Match</button>
+    </div>
+
+    <!-- FILTER TABS -->
+    <div style="
+      padding: 12px 20px;
+      display: flex;
+      gap: 8px;
+      background: var(--surface, #fff);
+      border-bottom: 0.5px solid
+        var(--border, #e6faf8);
+      overflow-x: auto;
+    ">
+      <button id="mf-all"
+        onclick="filterMatches('all', this)"
+        style="
+        padding: 8px 18px;
+        border-radius: 20px;
+        border: none;
+        background: #2dd4bf;
+        color: #0a1f1c;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      ">All Matches</button>
+
+      <button id="mf-open"
+        onclick="filterMatches('open', this)"
+        style="
+        padding: 8px 18px;
+        border-radius: 20px;
+        border: 0.5px solid
+          var(--border, #e6faf8);
+        background: transparent;
+        color: var(--text-muted, #7a9a7a);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      ">Open</button>
+
+      <button id="mf-mine"
+        onclick="filterMatches('mine', this)"
+        style="
+        padding: 8px 18px;
+        border-radius: 20px;
+        border: 0.5px solid
+          var(--border, #e6faf8);
+        background: transparent;
+        color: var(--text-muted, #7a9a7a);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      ">My Matches</button>
+
+      <button id="mf-past"
+        onclick="filterMatches('past', this)"
+        style="
+        padding: 8px 18px;
+        border-radius: 20px;
+        border: 0.5px solid
+          var(--border, #e6faf8);
+        background: transparent;
+        color: var(--text-muted, #7a9a7a);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      ">Past</button>
+    </div>
+
+    <!-- MATCHES LIST -->
+    <div id="matches-list" style="
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px;
+      margin-bottom: 80px;
+    "></div>
+
+    <!-- FAB Create Match -->
+    <button id="fab-create-match" onclick="openCreateMatchModal()" style="
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      z-index: 110;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2dd4bf, #1a9e8f);
+      color: #fff;
+      border: none;
+      font-size: 26px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(45,212,191,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">+</button>
+
+  </div>
